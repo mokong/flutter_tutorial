@@ -1,0 +1,31 @@
+import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
+import 'package:provider_architectrue/locator.dart';
+
+class BaseView<T extends ChangeNotifier> extends StatefulWidget {
+  final Widget Function(BuildContext context, T value, Widget child) builder;
+  final Function(T)? onModelReady;
+  const BaseView({super.key, required this.builder, this.onModelReady});
+
+  @override
+  _BaseViewState<T> createState() => _BaseViewState<T>();
+}
+
+class _BaseViewState<T extends ChangeNotifier> extends State<BaseView<T>> {
+  T model = locator<T>();
+  @override
+  void initState() {
+    if (widget.onModelReady != null) {
+      widget.onModelReady!(model);
+    }
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<T>(
+      create: (content) => model,
+      child: widget.builder(context, model, const SizedBox.shrink()),
+    );
+  }
+}
